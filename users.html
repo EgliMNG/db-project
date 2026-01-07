@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <ul class="user-list">
+    {% for user in users %}
+      <li class="user-name">
+        {{ user.vorname }} {{ user.nachname }} — {{ user.email }}
+      </li>
+    {% else %}
+      <div>Keine User gefunden.</div>
+    {% endfor %}
+  </ul>
+{% endblock %}
