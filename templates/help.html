@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  body {
+    background: radial-gradient(circle at top, #0b1224, #05070d 55%, #030407 100%);
+    color: #e8e8e8;
+  }
+  .help-wrapper {
+    max-width: 900px;
+    margin: 28px auto 60px;
+    padding: 0 16px;
+  }
+  .help-card {
+    background: #0f162b;
+    border: 1px solid rgba(255, 215, 130, 0.18);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    margin-bottom: 16px;
+  }
+  .help-card h1,
+  .help-card h2 {
+    margin-top: 0;
+    font-weight: 700;
+  }
+  .help-card h1 { font-size: 22px; }
+  .help-card h2 { font-size: 18px; }
+  .help-card p,
+  .help-card li {
+    color: #cdd2e2;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .highlight {
+    color: #f0c061;
+    font-weight: 700;
+  }
+  .panel-group {
+    margin-bottom: 0;
+  }
+  .panel {
+    background: #0b1122;
+    border: 1px solid #28314e;
+    border-radius: 12px;
+    box-shadow: none;
+  }
+  .panel + .panel {
+    margin-top: 10px;
+  }
+  .panel-heading {
+    background: transparent;
+    border: none;
+    padding: 12px 16px;
+  }
+  .panel-default > .panel-heading {
+    background: #0b1122;
+  }
+  .panel-title a {
+    display: block;
+    color: #f0c061;
+    font-weight: 700;
+    text-decoration: none;
+    background: #0b1122;
+  }
+  .panel-title a:hover,
+  .panel-title a:focus {
+    color: #ffd88b;
+    background: #0b1122;
+    text-decoration: none;
+  }
+  .panel-body {
+    border-top: 1px solid #1f2a49;
+    padding: 14px 16px;
+    background: #0b1122;
+  }
+  .panel-heading,
+  .panel-heading + .panel-collapse > .panel-body {
+    background: #0b1122;
+  }
+  .faq-item {
+    margin-bottom: 10px;
+  }
+  .faq-item:last-child {
+    margin-bottom: 0;
+  }
+</style>
+
+<div class="help-wrapper">
+  <div class="help-card">
+    <h1 data-i18n="help.title">Help & FAQ</h1>
+    <p data-i18n="help.intro">Welcome to the help area. Find answers about games, rules, XP, rewards, and features.</p>
+  </div>
+
+  <div class="help-card" id="help-account">
+    <div class="panel-group" id="faq-accordion">
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <a data-toggle="collapse" data-parent="#faq-accordion" href="#faq-general" data-i18n="help.section.general">General questions</a>
+          </h3>
+        </div>
+        <div id="faq-general" class="panel-collapse collapse in">
+          <div class="panel-body">
+            <div class="faq-item" data-i18n-html="help.general.site"></div>
+            <div class="faq-item" data-i18n-html="help.general.real"></div>
+            <div class="faq-item" data-i18n-html="help.general.age"></div>
+            <div class="faq-item" data-i18n-html="help.general.mostAsked"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <a data-toggle="collapse" data-parent="#faq-accordion" href="#faq-blackjack" data-i18n="help.section.blackjack">Blackjack rules</a>
+          </h3>
+        </div>
+        <div id="faq-blackjack" class="panel-collapse collapse">
+          <div class="panel-body">
+            <div class="faq-item" data-i18n-html="help.blackjack.how"></div>
+            <div class="faq-item" data-i18n-html="help.blackjack.actions"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <a data-toggle="collapse" data-parent="#faq-accordion" href="#faq-roulette" data-i18n="help.section.roulette">Roulette</a>
+          </h3>
+        </div>
+        <div id="faq-roulette" class="panel-collapse collapse">
+          <div class="panel-body">
+            <div class="faq-item" data-i18n-html="help.roulette.how"></div>
+            <div class="faq-item" data-i18n-html="help.roulette.bets"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <a data-toggle="collapse" data-parent="#faq-accordion" href="#faq-wheel" data-i18n="help.section.wheel">Spin Wheel</a>
+          </h3>
+        </div>
+        <div id="faq-wheel" class="panel-collapse collapse">
+          <div class="panel-body">
+            <div class="faq-item" data-i18n-html="help.wheel.how"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <a data-toggle="collapse" data-parent="#faq-accordion" href="#faq-xp" data-i18n="help.section.xp">XP, levels, rewards</a>
+          </h3>
+        </div>
+        <div id="faq-xp" class="panel-collapse collapse">
+          <div class="panel-body">
+            <div class="faq-item" data-i18n-html="help.xp.what"></div>
+            <div class="faq-item" data-i18n-html="help.xp.levels"></div>
+            <div class="faq-item" data-i18n-html="help.xp.ranks"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <a data-toggle="collapse" data-parent="#faq-accordion" href="#faq-challenges" data-i18n="help.section.challenges">Challenges & events</a>
+          </h3>
+        </div>
+        <div id="faq-challenges" class="panel-collapse collapse">
+          <div class="panel-body">
+            <div class="faq-item" data-i18n-html="help.challenges.daily"></div>
+            <div class="faq-item" data-i18n-html="help.challenges.events"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <a data-toggle="collapse" data-parent="#faq-accordion" href="#faq-stats" data-i18n="help.section.stats">Stats & leaderboard</a>
+          </h3>
+        </div>
+        <div id="faq-stats" class="panel-collapse collapse">
+          <div class="panel-body">
+            <div class="faq-item" data-i18n-html="help.stats.what"></div>
+            <div class="faq-item" data-i18n-html="help.stats.leaderboard"></div>
+          </div>
+        </div>
+
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <a data-toggle="collapse" data-parent="#faq-accordion" href="#faq-tech" data-i18n="help.section.tech">Technical</a>
+          </h3>
+        </div>
+        <div id="faq-tech" class="panel-collapse collapse">
+          <div class="panel-body">
+            <div class="faq-item" data-i18n-html="help.tech.data"></div>
+            <div class="faq-item" data-i18n-html="help.tech.locked"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <a data-toggle="collapse" data-parent="#faq-accordion" href="#faq-safe" data-i18n="help.section.safe">Safety</a>
+          </h3>
+        </div>
+        <div id="faq-safe" class="panel-collapse collapse">
+          <div class="panel-body">
+            <div class="faq-item" data-i18n-html="help.safe.play"></div>
+            <div class="faq-item" data-i18n-html="help.safe.age"></div>
+            <div class="faq-item" data-i18n-html="help.safe.ssl"></div>
+            <div class="faq-item" data-i18n-html="help.safe.breaks"></div>
+            <div class="tip-box" data-i18n="help.tip">Tip: keep it short and clear.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

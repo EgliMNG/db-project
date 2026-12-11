@@ -1,84 +1,135 @@
 <!DOCTYPE html>
-<html>
-  <head>
+<html lang="de">
+<head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <link rel="stylesheet"
-      href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
-
-    <title>Organizer</title>
+    <title>Royal Ace Casino</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png') }}">
-    <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest') }}">
-
+    
     <style>
-      body { background-color: #f9f9f9; }
-      .todo-list { margin-top: 30px; list-style: none; padding: 0; }
-      .todo-item {
-        position: relative; background: #fff;
-        padding: 16px 20px 12px 20px; margin-bottom: 16px; border-radius: 8px;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.06); line-height: 1.5;
-      }
-      .todo-content { font-weight: 600; }
-      .todo-date { display: block; color: #999; font-size: 0.9em; margin-top: 6px; }
-      .todo-form { margin-top: 28px; background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-      .todo-item { display: block; }
-      .todo-complete-form {
-        display: flex;
-        align-items: center;
-        gap: 20px;
-        margin: 0; padding: 0; border: 0; background: transparent;
-      }
-      .todo-checkbox {
-        width: 20px; height: 20px; margin: 0;
-        accent-color: #5cb85c;
-      }
-      .todo-content { font-weight: 600; flex: 1; }
-      .navbar-brand { font-weight: 600; }
+        .lang-select {
+            background: #0b1122;
+            border: 1px solid #28314e;
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            margin-left: 10px;
+        }
+        .lang-select:focus { outline: none; border-color: var(--gold); }
     </style>
-  </head>
+</head>
+<body>
 
-<body>  
-    <nav class="navbar navbar-inverse">
-      <div class="container">
-        <div class="navbar-header">
-          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
-            data-target="#navbar" aria-expanded="false" aria-controls="navbar">
-            <span class="sr-only">Navigation umschalten</span>
-            <span class="icon-bar"></span>
-            <span class="icon-bar"></span>
-            <span class="icon-bar"></span>
-          </button>
-          <a class="navbar-brand" href="/">Organizer</a>
-        </div>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="navbar-brand brand-font">
+            ♠ Royal Ace
+        </a>
 
-        <div id="navbar" class="collapse navbar-collapse">
-          <ul class="nav navbar-nav navbar-right">
-
+        <div class="nav-links">
             {% if current_user.is_authenticated %}
-
-              <li><a href="#">Hallo, {{ current_user.username }}</a></li>
-              <li><a href="{{ url_for('logout') }}">Logout</a></li>
-
-            {% else %}
-
-              <li><a href="{{ url_for('login') }}">Login</a></li>
-              <li><a href="{{ url_for('register') }}">Registrieren</a></li>
-
+                <a href="{{ url_for('index') }}"><span data-i18n="nav.lobby">Lobby</span></a>
+                <a href="{{ url_for('blackjack') }}"><span data-i18n="nav.blackjack">Blackjack</span></a>
+                <a href="{{ url_for('roulette') }}"><span data-i18n="nav.roulette">Roulette</span></a>
+                <a href="{{ url_for('lucky_wheel') }}"><span data-i18n="nav.luckyWheel">Lucky Wheel</span></a>
+                <a href="{{ url_for('stats') }}"><span data-i18n="nav.stats">Stats</span></a>
             {% endif %}
-          </ul>
         </div>
-      </div>
+
+        <div class="nav-user">
+            {% if current_user.is_authenticated %}
+                <div class="balance-pill" id="nav-balance">
+                    <span data-i18n="ui.balance">Guthaben</span>: ${{ "%.2f"|format(global_balance) }}
+                </div>
+                <a href="{{ url_for('deposit') }}" class="btn btn-primary" style="padding: 8px 16px; font-size: 14px;">
+                    <span data-i18n="ui.deposit">Einzahlen</span>
+                </a>
+                <a href="{{ url_for('settings') }}" style="color: var(--text-main); font-size: 20px;" title="Einstellungen">⚙️</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline" style="padding: 8px 16px; font-size: 14px; border-color: var(--danger); color: var(--danger);">
+                    <span data-i18n="nav.logout">Logout</span>
+                </a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-outline" style="padding: 8px 16px;">
+                    <span data-i18n="nav.login">Login</span>
+                </a>
+                <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding: 8px 16px;">
+                    <span data-i18n="nav.register">Registrieren</span>
+                </a>
+            {% endif %}
+
+            <select id="lang-select" class="lang-select" aria-label="Language">
+                <option value="de">DE</option>
+                <option value="en">EN</option>
+            </select>
+        </div>
     </nav>
 
     <div class="container">
         {% block content %}{% endblock %}
     </div>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
-  </body>
+
+    <script>
+      const translations = {
+        en: {
+          'nav.lobby': 'Lobby', 'nav.blackjack': 'Blackjack', 'nav.roulette': 'Roulette', 'nav.luckyWheel': 'Lucky Wheel', 'nav.stats': 'Stats', 'nav.logout': 'Logout', 'nav.login': 'Login', 'nav.register': 'Register', 'ui.balance': 'Balance', 'ui.deposit': 'Deposit',
+          'index.title': 'Welcome to Royal Ace', 'index.subtitle': 'Choose your table and good luck.', 'index.playNow': 'Play Now', 'index.comingSoon': 'Coming Soon', 'index.inDevelopment': 'In Development', 'index.blackjackDesc': 'Get as close to 21 as possible and beat the dealer.', 'index.rouletteDesc': 'Bet on red, black, or a number and spin the wheel.', 'index.luckyWheelDesc': 'Spin the daily lucky wheel for free balance and XP.', 'index.slotDesc': 'Spin the reels and hit the jackpot.', 'index.plinkoDesc': 'Drop the ball and hope for the 100x multiplier.',
+          'login.title': 'Welcome to Royal Ace Casino', 'login.subtitle': 'Secure login with encrypted connection.', 'login.heading': 'Login', 'login.bonus': 'Register and receive 1000 CHF starting balance.', 'login.emailUser': 'Email or username', 'login.password': 'Password', 'login.forgot': 'Forgot password', 'login.signIn': 'Sign in', 'login.newHere': 'New here?', 'login.createAccount': 'Create an account', 'register.title': 'Create your Royal Ace account', 'register.subtitle': 'Fast registration with a strong 18+ check.', 'register.heading': 'Register', 'register.username': 'Username', 'register.email': 'Email', 'register.password': 'Password', 'register.passwordHint': 'Create a secure password', 'register.dob': 'Date of birth', 'register.country': 'Country', 'register.selectCountry': 'Select your country', 'register.ageConfirm': 'I confirm that I am 18 years or older', 'register.privacy': 'I agree to the Privacy Policy', 'register.ads': 'Yes, you may send me casino offers and promotions', 'register.create': 'Create account', 'register.haveAccount': 'Already have an account?', 'register.signIn': 'Sign in', 'country.germany': 'Germany', 'country.austria': 'Austria', 'country.swiss': 'Switzerland', 'country.uk': 'United Kingdom', 'country.us': 'United States', 'country.canada': 'Canada', 'country.australia': 'Australia', 'country.other': 'Other', 'disclaimer.html': 'Play responsibly. If gambling stops being fun, please seek help. We protect your data in accordance with strict privacy standards, and all connections are secured with <strong>SSL encryption</strong>.',
+          'blackjack.title': 'Royal Ace Blackjack', 'blackjack.table': 'Blackjack table', 'blackjack.rule': 'Blackjack pays 3:2', 'blackjack.bet': 'Bet Amount ($)', 'blackjack.deal': 'Deal cards', 'blackjack.dealer': 'Dealer', 'blackjack.player': 'Player', 'blackjack.value': 'Value', 'blackjack.hit': 'Hit', 'blackjack.stand': 'Stand', 'blackjack.again': 'Play Again', 'blackjack.tutorialTitle': 'Welcome to Blackjack', 'blackjack.invalidBet': 'Enter a valid bet amount', 'tutorial.button': 'Tutorial', 'tutorial.close': 'Close', 'tutorial.next': 'Next', 'blackjack.bust': '💥 BUST! Game Over!', 'blackjack.win': '🎉 YOU WIN!', 'blackjack.dealerWin': '😞 Dealer Wins', 'blackjack.push': '🤝 Push - Tie!',
+          'deposit.title': 'Add funds', 'deposit.balance': 'Balance', 'deposit.cardName': 'Cardholder name', 'deposit.cardNamePlaceholder': 'Alex Player', 'deposit.cardNumber': 'Card number', 'deposit.cardNumberPlaceholder': '1234 5678 9012 3456', 'deposit.expiry': 'Expiry date', 'deposit.expiryPlaceholder': 'MM/YY', 'deposit.cvv': 'CVV', 'deposit.cvvPlaceholder': '123', 'deposit.amount': 'Amount ($)', 'deposit.amountPlaceholder': '50.00', 'deposit.add': 'Add funds', 'deposit.backGame': 'Back to game', 'deposit.notice.html': '<strong>Demo only:</strong> This page collects <strong>fake credit card information</strong> for testing. No real payments are processed.',
+          'wheel.title': 'Lucky Wheel', 'wheel.subtitle': 'One free spin per day. Extra spins cost $100.', 'wheel.spin': 'SPIN', 'wheel.rewardPrompt': 'Spin the wheel to reveal your reward.', 'wheel.rewardMoney': 'You won {amount}!', 'wheel.rewardXp': 'You gained {amount} XP!', 'wheel.rewardNone': 'No win this time.', 'wheel.freeAvailable': 'Free spin available', 'wheel.nextFree': 'Next free spin in {time}', 'wheel.paidCost': 'Paid spin cost: $100', 'wheel.errorBalance': 'Not enough balance for a paid spin.', 'wheel.spinFailed': 'Spin failed.', 'wheel.xp': 'XP', 'wheel.level': 'Level',
+          'roulette.placeBets': 'Place your bets.', 'roulette.clear': 'Clear Bets', 'roulette.spin': 'Spin Wheel', 'roulette.dozen1': '1st 12', 'roulette.dozen2': '2nd 12', 'roulette.dozen3': '3rd 12', 'roulette.even': 'Even', 'roulette.odd': 'Odd', 'roulette.red': 'Red', 'roulette.black': 'Black', 'roulette.low': '1-18', 'roulette.high': '19-36', 'roulette.result': 'Result', 'roulette.needBet': 'Please place at least one bet!', 'roulette.win': '🎉 Won: $', 'roulette.lose': '😞 Lost.',
+          'stats.title': 'Player Statistics', 'stats.back': 'Back to table'
+        },
+        de: {
+          'nav.lobby': 'Lobby', 'nav.blackjack': 'Blackjack', 'nav.roulette': 'Roulette', 'nav.luckyWheel': 'Glücksrad', 'nav.stats': 'Statistiken', 'nav.logout': 'Logout', 'nav.login': 'Login', 'nav.register': 'Registrieren', 'ui.balance': 'Guthaben', 'ui.deposit': 'Einzahlen',
+          'index.title': 'Willkommen im Royal Ace', 'index.subtitle': 'Wähle deinen Tisch und viel Glück.', 'index.playNow': 'Jetzt Spielen', 'index.comingSoon': 'Bald verfügbar', 'index.inDevelopment': 'In Entwicklung', 'index.blackjackDesc': 'Komm so nah wie möglich an 21 heran und schlage den Dealer.', 'index.rouletteDesc': 'Setze auf Rot, Schwarz oder eine Zahl und dreh das Rad.', 'index.luckyWheelDesc': 'Drehe das tägliche Glücksrad für gratis Guthaben und XP.', 'index.slotDesc': 'Dreh die Walzen und knacke den Jackpot.', 'index.plinkoDesc': 'Lass den Ball fallen und hoffe auf die 100x Multiplikator.',
+          'login.title': 'Willkommen im Royal Ace Casino', 'login.subtitle': 'Sicherer Login mit verschlüsselter Verbindung.', 'login.heading': 'Login', 'login.bonus': 'Bei der Registrierung erhältst du 1000 CHF Startguthaben.', 'login.emailUser': 'E-Mail oder Benutzername', 'login.password': 'Passwort', 'login.forgot': 'Passwort vergessen', 'login.signIn': 'Einloggen', 'login.newHere': 'Neu hier?', 'login.createAccount': 'Konto erstellen', 'register.title': 'Erstelle dein Royal Ace Konto', 'register.subtitle': 'Schnelle Registrierung mit starkem 18+-Check.', 'register.heading': 'Registrieren', 'register.username': 'Benutzername', 'register.email': 'E-Mail', 'register.password': 'Passwort', 'register.passwordHint': 'Erstelle ein sicheres Passwort', 'register.dob': 'Geburtsdatum', 'register.country': 'Land', 'register.selectCountry': 'Land auswählen', 'register.ageConfirm': 'Ich bestätige, dass ich 18 Jahre oder älter bin', 'register.privacy': 'Ich stimme der Datenschutzerklärung zu', 'register.ads': 'Ja, sendet mir Casino Angebote und Aktionen', 'register.create': 'Konto erstellen', 'register.haveAccount': 'Schon ein Konto?', 'register.signIn': 'Einloggen', 'country.germany': 'Deutschland', 'country.austria': 'Österreich', 'country.swiss': 'Schweiz', 'country.uk': 'Vereinigtes Königreich', 'country.us': 'Vereinigte Staaten', 'country.canada': 'Kanada', 'country.australia': 'Australien', 'country.other': 'Andere', 'disclaimer.html': 'Bitte verantwortungsvoll spielen. Wenn es keinen Spaß mehr macht, hol dir Hilfe. Wir schützen deine Daten nach strengen Datenschutzstandards und alle Verbindungen sind mit <strong>SSL-Verschlüsselung</strong> gesichert.',
+          'blackjack.title': 'Royal Ace Blackjack', 'blackjack.table': 'Blackjack-Tisch', 'blackjack.rule': 'Blackjack zahlt 3:2', 'blackjack.bet': 'Einsatz ($)', 'blackjack.deal': 'Karten geben', 'blackjack.dealer': 'Dealer', 'blackjack.player': 'Spieler', 'blackjack.value': 'Wert', 'blackjack.hit': 'Karte', 'blackjack.stand': 'Halten', 'blackjack.again': 'Nochmal spielen', 'blackjack.tutorialTitle': 'Willkommen bei Blackjack', 'blackjack.invalidBet': 'Bitte einen gültigen Einsatz eingeben', 'tutorial.button': 'Tutorial', 'tutorial.close': 'Schließen', 'tutorial.next': 'Weiter', 'blackjack.bust': '💥 BUST! Spiel vorbei!', 'blackjack.win': '🎉 DU GEWINNST!', 'blackjack.dealerWin': '😞 Dealer gewinnt', 'blackjack.push': '🤝 Unentschieden',
+          'deposit.title': 'Guthaben einzahlen', 'deposit.balance': 'Guthaben', 'deposit.cardName': 'Karteninhaber', 'deposit.cardNamePlaceholder': 'Alex Spieler', 'deposit.cardNumber': 'Kartennummer', 'deposit.cardNumberPlaceholder': '1234 5678 9012 3456', 'deposit.expiry': 'Ablaufdatum', 'deposit.expiryPlaceholder': 'MM/JJ', 'deposit.cvv': 'CVV', 'deposit.cvvPlaceholder': '123', 'deposit.amount': 'Betrag ($)', 'deposit.amountPlaceholder': '50,00', 'deposit.add': 'Einzahlen', 'deposit.backGame': 'Zurück zum Spiel', 'deposit.notice.html': '<strong>Nur Demo:</strong> Diese Seite sammelt <strong>falsche Kreditkartendaten</strong> zum Testen. Es werden keine echten Zahlungen verarbeitet.',
+          'wheel.title': 'Glücksrad', 'wheel.subtitle': 'Ein Gratis-Dreh pro Tag. Weitere Drehungen kosten 100 $.', 'wheel.spin': 'DREHEN', 'wheel.rewardPrompt': 'Drehe das Rad, um deine Belohnung zu sehen.', 'wheel.rewardMoney': 'Du gewinnst {amount}!', 'wheel.rewardXp': 'Du erhältst {amount} XP!', 'wheel.rewardNone': 'Diesmal kein Gewinn.', 'wheel.freeAvailable': 'Gratis-Dreh verfügbar', 'wheel.nextFree': 'Nächster Gratis-Dreh in {time}', 'wheel.paidCost': 'Kosten pro Dreh: 100 $', 'wheel.errorBalance': 'Nicht genug Guthaben für einen bezahlten Dreh.', 'wheel.spinFailed': 'Dreh fehlgeschlagen.', 'wheel.xp': 'XP', 'wheel.level': 'Level',
+          'roulette.placeBets': 'Platziere deine Einsätze.', 'roulette.clear': 'Löschen', 'roulette.spin': 'Drehen', 'roulette.dozen1': '1st 12', 'roulette.dozen2': '2nd 12', 'roulette.dozen3': '3rd 12', 'roulette.even': 'Gerade', 'roulette.odd': 'Ungerade', 'roulette.red': 'Rot', 'roulette.black': 'Schwarz', 'roulette.low': '1-18', 'roulette.high': '19-36', 'roulette.result': 'Ergebnis', 'roulette.needBet': 'Bitte platziere mindestens einen Einsatz!', 'roulette.win': '🎉 Gewonnen: $', 'roulette.lose': '😞 Verloren.',
+          'stats.title': 'Spielerstatistiken', 'stats.back': 'Zurück zum Tisch'
+        }
+      };
+
+      function applyLanguage(lang) {
+        const dict = translations[lang] || translations.de;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-placeholder');
+          if (dict[key]) el.setAttribute('placeholder', dict[key]);
+        });
+        document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-html');
+          if (dict[key]) el.innerHTML = dict[key];
+        });
+        window.currentLang = lang;
+        window.currentDict = dict;
+        localStorage.setItem('lang', lang);
+        document.documentElement.lang = lang;
+        document.dispatchEvent(new CustomEvent('languageChanged', { detail: { lang } }));
+      }
+
+      function getTranslation(key, fallback) {
+        if (window.currentDict && window.currentDict[key]) return window.currentDict[key];
+        return fallback || key;
+      }
+      window.getTranslation = getTranslation;
+
+      const selector = document.getElementById('lang-select');
+      if (selector) {
+        const savedLang = localStorage.getItem('lang') || 'de'; 
+        selector.value = savedLang;
+        applyLanguage(savedLang);
+        selector.addEventListener('change', (e) => applyLanguage(e.target.value));
+      }
+    </script>
+</body>
 </html>

@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  /* === ROULETTE: CSS STYLES === */
+  :root {
+    --felt: #0b1b14;
+    --felt-border: #1f3b2c;
+    --roulette-red: #b31313;
+    --roulette-black: #121826;
+    --roulette-green: #0f3f2f;
+  }
+  
+  .roulette-layout {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 20px;
+    justify-content: center;
+    align-items: start;
+    max-width: 1300px;
+    margin: 10px auto;
+    padding: 0 15px;
+  }
+  
+  .wheel-side { position: relative; width: 420px; }
+  .wheel-container { width: 420px; height: 420px; position: relative; }
+  .wheel-svg { width: 100%; height: 100%; transition: transform 4s cubic-bezier(0.15, 0.9, 0.25, 1); }
+  
+  .ball {
+    position: absolute; width: 18px; height: 18px; background: radial-gradient(circle at 30% 30%, #fff, #aaa);
+    border-radius: 50%; top: 5px; left: 50%; transform: translateX(-50%);
+    box-shadow: 0 0 10px rgba(255,255,255,0.8), inset -2px -2px 4px rgba(0,0,0,0.5); z-index: 10;
+  }
+
+  .table-side {
+    background: var(--felt); border: 2px solid var(--felt-border);
+    border-radius: 20px; padding: 15px; box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), 0 10px 30px rgba(0,0,0,0.5);
+  }
+  
+  .status-bar {
+    background: rgba(11, 17, 34, 0.9); border: 1px solid var(--gold); border-radius: 12px; padding: 8px;
+    margin-bottom: 12px; text-align: center; color: var(--gold); font-size: 16px; font-weight: bold;
+    display: flex; justify-content: center; align-items: center; min-height: 40px;
+  }
+
+  .table-grid { display: grid; grid-template-columns: 45px 1fr; gap: 6px; }
+  
+  .zero-cell {
+    background: var(--roulette-green); border: 1px solid #2d6b52; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;
+    color: #fff; cursor: pointer; position: relative; transition: 0.2s;
+  }
+  .zero-cell:hover { background: #1a5c45; }
+  
+  .numbers-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  
+  .bet-cell {
+    background: var(--roulette-black); border: 1px solid #333; border-radius: 4px; padding: 6px 0;
+    text-align: center; color: white; font-weight: 700; font-size: 14px; cursor: pointer; position: relative; transition: transform 0.1s;
+  }
+  .bet-cell.red { background: var(--roulette-red); border-color: #d41c1c; }
+  .bet-cell:hover { transform: scale(1.05); z-index: 2; box-shadow: 0 0 10px rgba(255,255,255,0.2); }
+  
+  /* === ROULETTE: AUSSENWETTEN-LAYOUT (LOGISCH & BÜNDIG) === */
+  .outside-bets-wrapper {
+    margin-left: 51px; /* 45px (0-Spalte) + 6px (Gap) */
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .dozens-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .evens-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+  }
+  .outside-bets-wrapper .bet-cell {
+    font-size: 12px; padding: 6px 0; background: #1a2235;
+  }
+  
+  /* === ROULETTE: ROT/SCHWARZ BUTTON FIX === */
+  .evens-grid .bet-cell.red { 
+    background: var(--roulette-red) !important; 
+    border-color: #d41c1c !important; 
+  }
+  .evens-grid .bet-cell.black { 
+    background: var(--roulette-black) !important; 
+    border-color: #333 !important; 
+  }
+  
+  .placed { border: 2px solid var(--gold) !important; box-shadow: 0 0 15px rgba(240, 192, 97, 0.6) !important; }
+  
+  .bet-amount {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: var(--gold); color: #000; font-size: 9px; font-weight: bold;
+    padding: 1px 4px; border-radius: 8px; display: none; box-shadow: 0 0 10px rgba(0,0,0,0.5); pointer-events: none; z-index: 3;
+  }
+  .placed .bet-amount { display: block; }
+
+  .controls {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 12px;
+    background: rgba(0,0,0,0.3); padding: 8px; border-radius: 10px;
+  }
+  
+  .chips { display: flex; gap: 6px; }
+  .chip {
+    width: 36px; height: 36px; border-radius: 50%; background: #222; border: 2px solid #555;
+    color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; cursor: pointer; transition: 0.2s;
+  }
+  .chip.active { border-color: var(--gold); background: #333; box-shadow: 0 0 10px var(--gold); }
+  .chip:hover { transform: scale(1.1); }
+
+  .controls .btn { padding: 6px 12px !important; font-size: 13px; }
+
+  .toast-container {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px;
+  }
+  .toast {
+    background: var(--danger); color: white; padding: 12px 24px; border-radius: 8px; font-weight: bold;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5); animation: fadeInOut 3s forwards;
+  }
+  .toast.success { background: var(--success); }
+  @keyframes fadeInOut {
+    0% { opacity: 0; transform: translateY(-20px); }
+    10% { opacity: 1; transform: translateY(0); }
+    90% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-20px); }
+  }
+
+  @media (max-width: 950px) {
+    .roulette-layout { grid-template-columns: 1fr; }
+    .wheel-side, .wheel-container { width: 320px; height: 320px; margin: 0 auto; }
+  }
+</style>
+
+<div class="toast-container" id="toast-container"></div>
+
+<div class="roulette-layout">
+  <div class="wheel-side">
+    <div class="wheel-container">
+      <svg class="wheel-svg" id="wheel-svg" viewBox="0 0 400 400"></svg>
+      <div class="ball" id="ball"></div>
+    </div>
+    <div id="wheel-result-text" style="text-align:center; margin-top:10px; font-size:18px; font-weight:bold; color:var(--gold); text-shadow:0 0 10px rgba(240,192,97,0.5);"></div>
+  </div>
+
+  <div class="table-side">
+    <div class="status-bar" id="status-bar">
+      <span data-i18n="roulette.placeBets">Platziere deine Einsätze.</span>
+    </div>
+
+    <div class="table-grid">
+      <div class="zero-cell" data-bet="number" data-value="0" id="cell-0">
+        0
+        <div class="bet-amount" id="bet-badge-0"></div>
+      </div>
+      <div class="numbers-grid" id="numbers-grid"></div>
+    </div>
+
+    <!-- === ROULETTE: NEUE STRUKTUR FÜR AUSSENWETTEN === -->
+    <div class="outside-bets-wrapper">
+      <div class="dozens-grid">
+        <div class="bet-cell" data-bet="dozen" data-value="1st" data-i18n="roulette.dozen1">1st 12</div>
+        <div class="bet-cell" data-bet="dozen" data-value="2nd" data-i18n="roulette.dozen2">2nd 12</div>
+        <div class="bet-cell" data-bet="dozen" data-value="3rd" data-i18n="roulette.dozen3">3rd 12</div>
+      </div>
+      <!-- HIER IST DIE NEUE REIHENFOLGE -->
+      <div class="evens-grid">
+        <div class="bet-cell" data-bet="range" data-value="low" data-i18n="roulette.low">1-18</div>
+        <div class="bet-cell red" data-bet="color" data-value="red" data-i18n="roulette.red">Rot</div>
+        <div class="bet-cell black" data-bet="color" data-value="black" data-i18n="roulette.black">Schwarz</div>
+        <div class="bet-cell" data-bet="parity" data-value="even" data-i18n="roulette.even">Gerade</div>
+        <div class="bet-cell" data-bet="parity" data-value="odd" data-i18n="roulette.odd">Ungerade</div>
+        <div class="bet-cell" data-bet="range" data-value="high" data-i18n="roulette.high">19-36</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="chips">
+        <div class="chip" data-amount="10">$10</div>
+        <div class="chip" data-amount="50">$50</div>
+        <div class="chip" data-amount="100">$100</div>
+        <div class="chip active" data-amount="1000">$1000</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-outline" id="clear-btn" data-i18n="roulette.clear">Löschen</button>
+        <button class="btn btn-primary" id="spin-btn" data-i18n="roulette.spin">Drehen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* === ROULETTE: JAVASCRIPT LOGIK (UNVERÄNDERT) === */
+  const wheelNumbers = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+  const redNumbers = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+  
+  const svg = document.getElementById('wheel-svg');
+  const size = 400;
+  const center = size / 2;
+  const radius = 190;
+  const segmentAngle = 360 / wheelNumbers.length;
+
+  const colorRed = getComputedStyle(document.documentElement).getPropertyValue('--roulette-red').trim();
+  const colorBlack = getComputedStyle(document.documentElement).getPropertyValue('--roulette-black').trim();
+  const colorGreen = getComputedStyle(document.documentElement).getPropertyValue('--roulette-green').trim();
+
+  const toRad = (deg) => (deg * Math.PI) / 180;
+
+  wheelNumbers.forEach((num, index) => {
+    const startAngle = index * segmentAngle - (segmentAngle / 2);
+    const endAngle = (index + 1) * segmentAngle - (segmentAngle / 2);
+    const startX = center + radius * Math.cos(toRad(startAngle));
+    const startY = center + radius * Math.sin(toRad(startAngle));
+    const endX = center + radius * Math.cos(toRad(endAngle));
+    const endY = center + radius * Math.sin(toRad(endAngle));
+    
+    let fillColor = colorBlack;
+    if (num === 0) fillColor = colorGreen;
+    else if (redNumbers.has(num)) fillColor = colorRed;
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const d = `M ${center} ${center} L ${startX} ${startY} A ${radius} ${radius} 0 0 1 ${endX} ${endY} Z`;
+    path.setAttribute("d", d);
+    path.setAttribute("fill", fillColor);
+    path.setAttribute("stroke", "#333");
+    path.setAttribute("stroke-width", "1");
+    svg.appendChild(path);
+
+    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    const textAngle = startAngle + (segmentAngle / 2);
+    const textX = center + (radius * 0.8) * Math.cos(toRad(textAngle));
+    const textY = center + (radius * 0.8) * Math.sin(toRad(textAngle));
+    text.setAttribute("x", textX);
+    text.setAttribute("y", textY);
+    text.setAttribute("fill", "white");
+    text.setAttribute("font-size", "14");
+    text.setAttribute("font-weight", "bold");
+    text.setAttribute("text-anchor", "middle");
+    text.setAttribute("dominant-baseline", "middle");
+    text.setAttribute("transform", `rotate(${textAngle + 90}, ${textX}, ${textY})`);
+    text.textContent = num;
+    svg.appendChild(text);
+  });
+
+  const numbersGrid = document.getElementById('numbers-grid');
+  for (let i = 1; i <= 36; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'bet-cell ' + (redNumbers.has(i) ? 'red' : '');
+    cell.textContent = i;
+    cell.dataset.bet = 'number';
+    cell.dataset.value = i;
+    cell.id = 'cell-' + i;
+    cell.innerHTML += `<div class="bet-amount" id="bet-badge-${i}"></div>`;
+    numbersGrid.appendChild(cell);
+  }
+
+  let currentChipValue = 1000;
+  let bets = {};
+  let isSpinning = false;
+
+  function showToast(message, type = 'error') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  }
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentChipValue = parseInt(chip.dataset.amount);
+    });
+  });
+
+  document.querySelectorAll('[data-bet]').forEach(cell => {
+    cell.addEventListener('click', () => {
+      if (isSpinning) return;
+      const type = cell.dataset.bet;
+      const value = cell.dataset.value;
+      const key = `${type}-${value}`;
+
+      if (!bets[key]) bets[key] = { type, value, amount: 0 };
+      bets[key].amount += currentChipValue;
+
+      const badge = document.getElementById(`bet-badge-${value}`);
+      if (badge) {
+        badge.textContent = `$${bets[key].amount}`;
+        cell.classList.add('placed');
+      } else {
+        if (!cell.querySelector('.bet-amount')) {
+          const newBadge = document.createElement('div');
+          newBadge.className = 'bet-amount';
+          cell.appendChild(newBadge);
+        }
+        cell.querySelector('.bet-amount').textContent = `$${bets[key].amount}`;
+        cell.classList.add('placed');
+      }
+    });
+  });
+
+  document.getElementById('clear-btn').addEventListener('click', () => {
+    if (isSpinning) return;
+    bets = {};
+    document.querySelectorAll('.bet-cell, .zero-cell').forEach(c => {
+      c.classList.remove('placed', 'win');
+      const badge = c.querySelector('.bet-amount');
+      if (badge) badge.textContent = '';
+    });
+    document.getElementById('status-bar').innerHTML = `<span data-i18n="roulette.placeBets">Platziere deine Einsätze.</span>`;
+    if (window.applyLanguage) window.applyLanguage(window.currentLang || 'de');
+    document.getElementById('wheel-result-text').textContent = '';
+  });
+
+  document.getElementById('spin-btn').addEventListener('click', () => {
+    if (isSpinning) return;
+    if (Object.keys(bets).length === 0) {
+      showToast(getTranslation('roulette.needBet', 'Bitte platziere zuerst einen Einsatz!'), 'error');
+      return;
+    }
+    isSpinning = true;
+    const betsArray = Object.values(bets);
+
+    fetch('/roulette/spin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bets: betsArray })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) {
+        showToast(data.error, 'error');
+        isSpinning = false;
+        return;
+      }
+
+      const winningNumber = data.result_number;
+      const targetIndex = wheelNumbers.indexOf(winningNumber);
+      
+      let targetAngle = -90 - (targetIndex * segmentAngle);
+      while (targetAngle < 0) targetAngle += 360;
+      
+      const currentRotation = parseFloat(svg.style.transform.replace('rotate(', '').replace('deg)', '')) || 0;
+      const currentMod = currentRotation % 360;
+      const delta = (targetAngle - currentMod + 360) % 360;
+      
+      const totalRotation = currentRotation + (6 * 360) + delta;
+      
+      svg.style.transform = `rotate(${totalRotation}deg)`;
+
+      const ball = document.getElementById('ball');
+      ball.style.transition = 'transform 4s cubic-bezier(0.2, 0.7, 0.1, 1)';
+      ball.style.transform = `translateX(-50%) rotate(-${totalRotation}deg)`;
+      
+      setTimeout(() => {
+        document.getElementById('status-bar').innerHTML = `<span>${getTranslation('roulette.result', 'Ergebnis')}: <strong style="color:white; font-size:24px;">${winningNumber}</strong></span>`;
+        
+        if (data.payout > 0) {
+          document.getElementById('wheel-result-text').textContent = getTranslation('roulette.win', '🎉 Gewonnen: $') + data.payout;
+          const winCell = document.getElementById(`cell-${winningNumber}`);
+          if (winCell) winCell.classList.add('win');
+        } else {
+          document.getElementById('wheel-result-text').textContent = getTranslation('roulette.lose', '😞 Verloren.');
+        }
+
+        const navBalance = document.getElementById('nav-balance');
+        if (navBalance) navBalance.textContent = `$${parseFloat(data.balance).toFixed(2)}`;
+        
+        isSpinning = false;
+        bets = {};
+        document.querySelectorAll('.bet-cell, .zero-cell').forEach(c => {
+          c.classList.remove('placed');
+          const badge = c.querySelector('.bet-amount');
+          if (badge) badge.textContent = '';
+        });
+
+        ball.style.transition = 'none';
+        ball.style.transform = 'translateX(-50%) rotate(0deg)';
+        setTimeout(() => {
+          ball.style.transition = 'transform 4s cubic-bezier(0.2, 0.7, 0.1, 1)';
+        }, 50);
+
+      }, 4100);
+
+    })
+    .catch(e => {
+      console.error(e);
+      showToast('Netzwerkfehler beim Drehen.', 'error');
+      isSpinning = false;
+    });
+  });
+</script>
+{% endblock %}
